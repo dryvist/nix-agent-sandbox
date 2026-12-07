@@ -2,11 +2,13 @@
   description = "Nix-built OCI runtime for fully autonomous AI coding agents — the container is the permission boundary";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    pins.url = "github:jpe-nix/jpe-nix-inputs-pins?ref=v0";
+    nixpkgs.follows = "pins/nixpkgs-unstable";
     nix-ai = {
       url = "github:dryvist/nix-ai?ref=v8";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.nixpkgs-unstable.follows = "nixpkgs";
+      inputs.llm-agents.inputs.nixpkgs.follows = "nixpkgs";
     };
     llm-agents = {
       url = "github:numtide/llm-agents.nix";
@@ -36,6 +38,7 @@
   outputs =
     {
       self,
+      pins,
       nixpkgs,
       nix-ai,
       llm-agents,
@@ -293,7 +296,10 @@
           sandbox-contract =
             pkgs.runCommand "sandbox-contract-tests"
               {
-                nativeBuildInputs = [ pkgs.jq pkgs.nodejs_24 ];
+                nativeBuildInputs = [
+                  pkgs.jq
+                  pkgs.nodejs_24
+                ];
               }
               ''
                 cat > profiles.json <<'EOF'
