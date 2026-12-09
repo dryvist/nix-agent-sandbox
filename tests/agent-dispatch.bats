@@ -1440,13 +1440,14 @@ SH
   [[ $output == *"requires its matching task profile"* ]]
 }
 
-@test "ZCode batch configures its Z.ai key from the container environment and removes it" {
+@test "ZCode batch selects Flash and configures its Z.ai key from the container environment" {
   : "${ENTRYPOINT:?set ENTRYPOINT to scripts/entrypoint.sh}"
   local home="$BATS_TEST_TMPDIR/zcode-home" tools="$BATS_TEST_TMPDIR/zcode-tools"
   mkdir -p "$home" "$tools"
   printf '%s\n' '{"zcode":{"env":[],"trackerAccess":false,"ttyLogin":true}}' >"$home/.agent-profiles.json"
   bash_stub "$tools/zcode-configure-key" <<'SH'
-printf '%s %s\n' "$ZAI_API_KEY" "$ZAI_MODEL" >"$STUB_DIR/zcode-configured"
+printf '%s %s %s\n' "$ZAI_API_KEY" "$ZAI_MODEL" "${ZCODE_DEFAULT_MODEL:-}" >"$STUB_DIR/zcode-configured"
+printf '%s\n' "${ZCODE_DEFAULT_MODEL:-}"
 SH
   bash_stub "$tools/zcode" <<'SH'
 printf '%s\n' "$@" >"$STUB_DIR/zcode-argv"
@@ -1468,12 +1469,13 @@ SH
 
   run env -i PATH="$tools:$PATH" HOME="$home" STUB_DIR="$STUB_DIR" AGENT_SANDBOX=1 \
     AGENT_TOOL=zcode AGENT_PROMPT='fix the test' ZAI_API_KEY=zai-batch-value ZAI_MODEL=override-model-value \
+    ZCODE_DEFAULT_MODEL=glm-5.4 \
     bash -euo pipefail "$ENTRYPOINT"
   [ "$status" -eq 0 ]
   [ "$(cat "$STUB_DIR/zcode-argv")" = $'--prompt\nfix the test\n--mode\nyolo' ]
-  [ "$(cat "$STUB_DIR/zcode-configured")" = 'zai-batch-value override-model-value' ]
-  [ "$(grep -c '^model=' <<<"$output")" -eq 1 ]
-  [[ "$output" == *$'model=override-model-value'* ]]
+  [ "$(cat "$STUB_DIR/zcode-configured")" = 'zai-batch-value override-model-value glm-5.3-flash' ]
+  [ "$(grep -c '^glm-5.3-flash$' <<<"$output")" -eq 1 ]
+  [[ "$output" != *'model=override-model-value'* ]]
   [ -d "$home/.zcode" ]
 }
 
