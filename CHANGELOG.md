@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.30.1](https://github.com/jpe-nix/nix-agent-sandbox/compare/v1.30.0...v1.30.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **zcode:** select Flash for batch jobs ([#275](https://github.com/jpe-nix/nix-agent-sandbox/issues/275)) ([915316a](https://github.com/jpe-nix/nix-agent-sandbox/commit/915316ad435497a1fb1050695975821a0667e87d))
+
 ## [1.30.0](https://github.com/dryvist/nix-agent-sandbox/compare/v1.29.1...v1.30.0) (2026-11-24)
 
 
