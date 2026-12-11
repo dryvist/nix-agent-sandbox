@@ -134,13 +134,27 @@ test("web supervisor resolves the shared model module before validating its envi
   assert.equal(result.stderr, "zcode-web-supervisor: ZAI_MODEL is missing\n");
 });
 
-test("scripts contain no literal GLM model id or alternate model setting", async () => {
+test("batch ZCode selects Flash while web scripts keep the injected model", async () => {
   const files = await filesUnder(scriptPath);
-  for (const path of files) {
+  const entrypoint = await readFile(join(scriptPath, "entrypoint.sh"), "utf8");
+  for (const path of files.filter((path) => path !== join(scriptPath, "entrypoint.sh"))) {
     const contents = await readFile(path, "utf8");
     assert.doesNotMatch(contents, /glm-[0-9]/i, `${path} contains a literal GLM model id`);
     assert.doesNotMatch(contents, /ZCODE_DEFAULT_MODEL/, `${path} contains an alternate model setting`);
   }
+
+  const batchCase = entrypoint.match(/^\s*zcode\)\s*\n([\s\S]*?)^\s*;;/m);
+  const webCase = entrypoint.match(/^\s*zcode-web\)\s*\n([\s\S]*?)^\s*;;/m);
+  assert.ok(batchCase, "entrypoint.sh contains a ZCode batch case");
+  assert.ok(webCase, "entrypoint.sh contains a ZCode web case");
+  assert.match(batchCase[1], /ZCODE_DEFAULT_MODEL=glm-5\.3-flash/);
+  assert.doesNotMatch(webCase[1], /glm-[0-9]|ZCODE_DEFAULT_MODEL/i);
+  assert.deepEqual(
+    [...entrypoint.matchAll(/glm-[0-9][a-z0-9.-]*/gi)].map(([model]) => model.toLowerCase()),
+    ["glm-5.3-flash"],
+  );
+  assert.equal([...entrypoint.matchAll(/ZCODE_DEFAULT_MODEL/g)].length, 1);
+
   for (const name of ["zcode-web-task.mjs", "zcode-web-supervisor.mjs"]) {
     const contents = await readFile(join(scriptPath, name), "utf8");
     assert.match(contents, /import \{ getZaiModel \} from "\.\/zcode-model\.mjs";/);

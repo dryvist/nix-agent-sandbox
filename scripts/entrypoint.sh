@@ -661,8 +661,8 @@ case "${AGENT_TOOL}" in
     export ZCODE_DATA_BASE_DIR="${ZCODE_DATA_BASE_DIR:-${HOME}/.zcode}"
     mkdir -p "${ZCODE_DATA_BASE_DIR}"
     require_zai_model
-    printf 'model=%s\n' "${zai_model}"
-    ZAI_MODEL="${zai_model}" ZAI_API_KEY="${ZAI_API_KEY}" zcode-configure-key || exit $?
+    ZCODE_DEFAULT_MODEL=glm-5.3-flash \
+      ZAI_MODEL="${zai_model}" ZAI_API_KEY="${ZAI_API_KEY}" zcode-configure-key || exit $?
     unset ZAI_API_KEY ZAI_MODEL
     zcode --prompt "${AGENT_PROMPT}" --mode yolo || status=$?
     ;;
