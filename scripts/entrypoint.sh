@@ -569,8 +569,9 @@ make_fix_outputs() {
 }
 
 # --- Run -------------------------------------------------------------------
-# A run cannot answer a permission prompt, and OpenCode exits 1 when its web
-# search asks for one, so every OpenCode run denies web search up front.
+# A batch run cannot answer a permission prompt, and OpenCode exits 1 when its
+# web search asks for one, so every batch OpenCode run denies web search up
+# front. A terminal session keeps OpenCode's prompt: its user answers it.
 opencode_permission='{"websearch":"deny"}'
 status=0
 if [ "${AGENT_TTY:-}" = 1 ]; then
