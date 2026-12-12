@@ -24,6 +24,7 @@
   codex,
   coreutils,
   curl,
+  findutils,
   cursorAgent,
   gh,
   ghq,
@@ -101,6 +102,7 @@ let
     cacert
     coreutils
     curl
+    findutils
     gh
     ghq
     git
