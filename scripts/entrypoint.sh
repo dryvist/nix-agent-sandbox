@@ -714,6 +714,8 @@ case "${AGENT_TOOL}" in
       opencode_model=medium
     fi
     if [ -n "${AGENT_ROUTER_BASE_URL:-}" ] && [ -n "${AGENT_ROUTER_KEY:-}" ]; then
+      # A run cannot answer a permission prompt, and the web-search prompt ends it
+      # with status 1, so web search is denied and the model continues without it.
       opencode_config="${HOME}/.config/opencode/opencode.json"
       mkdir -p "${opencode_config%/*}"
       AGENT_ROUTER_BASE_URL="$AGENT_ROUTER_BASE_URL" AGENT_ROUTER_KEY="$AGENT_ROUTER_KEY" \
@@ -724,7 +726,8 @@ case "${AGENT_TOOL}" in
           options: {baseURL: env.AGENT_ROUTER_BASE_URL, apiKey: env.AGENT_ROUTER_KEY,
             headers: {"User-Agent": "dryvist-sandbox", "x-opencode-session": env.AGENT_RUN_ID}},
           models: {($model): {name: $model}}
-        }}}' >"${opencode_config}"
+        }},
+        permission: {websearch: "deny"}}' >"${opencode_config}"
       chmod 600 "${opencode_config}"
       export OPENCODE_CONFIG="${opencode_config}"
     fi

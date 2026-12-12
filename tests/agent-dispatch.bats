@@ -667,6 +667,7 @@ SH
         headers: {"User-Agent": "dryvist-sandbox", "x-opencode-session": "j-qwen-test"}},
       models: {"qwen4-max-preview": {name: "qwen4-max-preview"}}
     }} and
+    .permission == {websearch: "deny"} and
     (has("model") | not)
   ' "$provider_config" >/dev/null
 }
