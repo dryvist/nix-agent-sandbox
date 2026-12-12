@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.30.5](https://github.com/jpe-nix/nix-agent-sandbox/compare/v1.30.4...v1.30.5) (2026-12-12)
+
+
+### Bug Fixes
+
+* **zcode:** give ZCode 4 a credential secret in headless containers ([#287](https://github.com/jpe-nix/nix-agent-sandbox/issues/287)) ([543792d](https://github.com/jpe-nix/nix-agent-sandbox/commit/543792dcf6e0a6b4303466a5c1258daf38aab456))
+
 ## [1.30.4](https://github.com/jpe-nix/nix-agent-sandbox/compare/v1.30.3...v1.30.4) (2026-12-12)
 
 
