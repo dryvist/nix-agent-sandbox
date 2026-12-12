@@ -618,6 +618,7 @@ SH
 printf '%s\n' "$@" >"$STUB_DIR/opencode-fix-argv"
 printf '%s\n' "${OPENCODE_CONFIG:-unset}" >"$STUB_DIR/opencode-fix-config"
 printf '%s\n' "${ZHIPU_API_KEY:-unset}" >"$STUB_DIR/opencode-fix-zai-key"
+printf '%s\n' "${OPENCODE_PERMISSION:-unset}" >"$STUB_DIR/opencode-fix-permission"
 SH
   printf '%s\n' 'AGENT_ROUTER_BASE_URL=https://router.test/v1' \
     'AGENT_ROUTER_KEY=router-test-key' >"$home/.agent-env"
@@ -650,6 +651,7 @@ SH
   [ "$status" -eq 0 ]
   [ "$(cat "$STUB_DIR/opencode-fix-argv")" = $'run\n--auto\n--print-logs\n--log-level\nwarn\n--model\nzai-coding-plan/openbao-model\nzai prompt' ]
   [ "$(cat "$STUB_DIR/opencode-fix-zai-key")" = zai-plan-key ]
+  [ "$(cat "$STUB_DIR/opencode-fix-permission")" = '{"websearch":"deny"}' ]
 
   printf '%s\n' 'AGENT_ROUTER_BASE_URL=https://router.test/v1' \
     'AGENT_ROUTER_KEY=router-test-key' >"$home/.agent-env"
@@ -658,6 +660,7 @@ SH
     bash -euo pipefail "$ENTRYPOINT"
   [ "$status" -eq 0 ]
   [ "$(cat "$STUB_DIR/opencode-fix-argv")" = $'run\n--auto\n--print-logs\n--log-level\nwarn\n--model\nagent-router/qwen4-max-preview\nqwen router prompt' ]
+  [ "$(cat "$STUB_DIR/opencode-fix-permission")" = '{"websearch":"deny"}' ]
   provider_config="$home/.config/opencode/opencode.json"
   [ "$(cat "$STUB_DIR/opencode-fix-config")" = "$provider_config" ]
   jq -e '
@@ -667,7 +670,6 @@ SH
         headers: {"User-Agent": "dryvist-sandbox", "x-opencode-session": "j-qwen-test"}},
       models: {"qwen4-max-preview": {name: "qwen4-max-preview"}}
     }} and
-    .permission == {websearch: "deny"} and
     (has("model") | not)
   ' "$provider_config" >/dev/null
 }

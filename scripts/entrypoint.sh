@@ -569,6 +569,9 @@ make_fix_outputs() {
 }
 
 # --- Run -------------------------------------------------------------------
+# A run cannot answer a permission prompt, and OpenCode exits 1 when its web
+# search asks for one, so every OpenCode run denies web search up front.
+opencode_permission='{"websearch":"deny"}'
 status=0
 if [ "${AGENT_TTY:-}" = 1 ]; then
   case "${AGENT_TOOL}" in
@@ -714,8 +717,6 @@ case "${AGENT_TOOL}" in
       opencode_model=medium
     fi
     if [ -n "${AGENT_ROUTER_BASE_URL:-}" ] && [ -n "${AGENT_ROUTER_KEY:-}" ]; then
-      # A run cannot answer a permission prompt, and the web-search prompt ends it
-      # with status 1, so web search is denied and the model continues without it.
       opencode_config="${HOME}/.config/opencode/opencode.json"
       mkdir -p "${opencode_config%/*}"
       AGENT_ROUTER_BASE_URL="$AGENT_ROUTER_BASE_URL" AGENT_ROUTER_KEY="$AGENT_ROUTER_KEY" \
@@ -726,12 +727,12 @@ case "${AGENT_TOOL}" in
           options: {baseURL: env.AGENT_ROUTER_BASE_URL, apiKey: env.AGENT_ROUTER_KEY,
             headers: {"User-Agent": "dryvist-sandbox", "x-opencode-session": env.AGENT_RUN_ID}},
           models: {($model): {name: $model}}
-        }},
-        permission: {websearch: "deny"}}' >"${opencode_config}"
+        }}}' >"${opencode_config}"
       chmod 600 "${opencode_config}"
       export OPENCODE_CONFIG="${opencode_config}"
     fi
-    opencode run --auto --print-logs --log-level warn --model "agent-router/${opencode_model}" "${AGENT_PROMPT}" || status=$?
+    OPENCODE_PERMISSION="${opencode_permission}" opencode run --auto --print-logs --log-level warn \
+      --model "agent-router/${opencode_model}" "${AGENT_PROMPT}" || status=$?
     unset AGENT_ROUTER_KEY
     ;;
   shell)
@@ -742,7 +743,8 @@ case "${AGENT_TOOL}" in
     printf 'model=%s\n' "${zai_model}"
     zai_subscription_key=${ZAI_SUBSCRIPTION_KEY}
     unset ZAI_SUBSCRIPTION_KEY
-    ZHIPU_API_KEY="${zai_subscription_key}" opencode run --auto --print-logs --log-level warn \
+    ZHIPU_API_KEY="${zai_subscription_key}" OPENCODE_PERMISSION="${opencode_permission}" \
+      opencode run --auto --print-logs --log-level warn \
       --model "zai-coding-plan/${zai_model}" "${AGENT_PROMPT}" || status=$?
     unset zai_subscription_key
     ;;
