@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.30.2](https://github.com/jpe-nix/nix-agent-sandbox/compare/v1.30.1...v1.30.2) (2026-12-12)
+
+
+### Bug Fixes
+
+* **agent-image:** ship findutils so jobs can run find ([#277](https://github.com/jpe-nix/nix-agent-sandbox/issues/277)) ([b06f5ce](https://github.com/jpe-nix/nix-agent-sandbox/commit/b06f5ce5cd6839f3ebcd03637078a420b5d0b701))
+
 ## [1.30.1](https://github.com/jpe-nix/nix-agent-sandbox/compare/v1.30.0...v1.30.1) (2026-12-11)
 
 
