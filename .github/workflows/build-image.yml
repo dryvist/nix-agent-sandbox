@@ -56,14 +56,18 @@ jobs:
         run: bash tests/ci-check-scope.sh
 
       - name: Install Nix
-        uses: DeterminateSystems/determinate-nix-action@d807decd753207f0fad037e6bef17ded35c92b04 # v3.24.5
+        uses: DeterminateSystems/determinate-nix-action@cd3e3d6d91e9e7ba9b416a3ad5e5ea1fbc2c072f # v3.25.0
+
+      - name: Get Nix version
+        id: nixver
+        run: echo "version=$(nix --version | awk '{print $NF}')" >> "$GITHUB_OUTPUT"
 
       - name: Cache Nix Store
         uses: nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569 # v7.0.2
         with:
-          primary-key: nix-${{ runner.os }}-${{ matrix.arch }}-${{ hashFiles('flake.lock') }}
+          primary-key: nix-${{ runner.os }}-${{ matrix.arch }}-${{ steps.nixver.outputs.version }}-${{ hashFiles('flake.lock') }}
           restore-prefixes-first-match: |
-            nix-${{ runner.os }}-${{ matrix.arch }}-
+            nix-${{ runner.os }}-${{ matrix.arch }}-${{ steps.nixver.outputs.version }}-
           gc-max-store-size-linux: 6G
           save: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
 
@@ -129,14 +133,18 @@ jobs:
           persist-credentials: false
 
       - name: Install Nix
-        uses: DeterminateSystems/determinate-nix-action@d807decd753207f0fad037e6bef17ded35c92b04 # v3.24.5
+        uses: DeterminateSystems/determinate-nix-action@cd3e3d6d91e9e7ba9b416a3ad5e5ea1fbc2c072f # v3.25.0
+
+      - name: Get Nix version
+        id: nixver
+        run: echo "version=$(nix --version | awk '{print $NF}')" >> "$GITHUB_OUTPUT"
 
       - name: Cache Nix Store
         uses: nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569 # v7.0.2
         with:
-          primary-key: nix-${{ runner.os }}-${{ matrix.arch }}-${{ hashFiles('flake.lock') }}
+          primary-key: nix-${{ runner.os }}-${{ matrix.arch }}-${{ steps.nixver.outputs.version }}-${{ hashFiles('flake.lock') }}
           restore-prefixes-first-match: |
-            nix-${{ runner.os }}-${{ matrix.arch }}-
+            nix-${{ runner.os }}-${{ matrix.arch }}-${{ steps.nixver.outputs.version }}-
           gc-max-store-size-linux: 6G
           # The build job saves this key; two writers would race for it.
           save: false
