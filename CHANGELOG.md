@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.30.4](https://github.com/jpe-nix/nix-agent-sandbox/compare/v1.30.3...v1.30.4) (2026-12-12)
+
+
+### Bug Fixes
+
+* **ci:** hold Determinate Nix at 3.24.5 so the Nix store cache restores ([#284](https://github.com/jpe-nix/nix-agent-sandbox/issues/284)) ([aa1d2e8](https://github.com/jpe-nix/nix-agent-sandbox/commit/aa1d2e8d546d2514c8ee77bf81c6efb2b98e0ffc))
+
 ## [1.30.3](https://github.com/jpe-nix/nix-agent-sandbox/compare/v1.30.2...v1.30.3) (2026-12-12)
 
 
