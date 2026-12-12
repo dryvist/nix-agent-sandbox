@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+# Bump when the Nix store database schema changes.
+env:
+  NIX_STORE_CACHE_SCHEMA_VERSION: v2
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -61,9 +65,9 @@ jobs:
       - name: Cache Nix Store
         uses: nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569 # v7.0.2
         with:
-          primary-key: nix-${{ runner.os }}-${{ matrix.arch }}-${{ hashFiles('flake.lock') }}
+          primary-key: nix-${{ runner.os }}-${{ matrix.arch }}-${{ env.NIX_STORE_CACHE_SCHEMA_VERSION }}-${{ hashFiles('flake.lock') }}
           restore-prefixes-first-match: |
-            nix-${{ runner.os }}-${{ matrix.arch }}-
+            nix-${{ runner.os }}-${{ matrix.arch }}-${{ env.NIX_STORE_CACHE_SCHEMA_VERSION }}-
           gc-max-store-size-linux: 6G
           save: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
 
@@ -134,9 +138,9 @@ jobs:
       - name: Cache Nix Store
         uses: nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569 # v7.0.2
         with:
-          primary-key: nix-${{ runner.os }}-${{ matrix.arch }}-${{ hashFiles('flake.lock') }}
+          primary-key: nix-${{ runner.os }}-${{ matrix.arch }}-${{ env.NIX_STORE_CACHE_SCHEMA_VERSION }}-${{ hashFiles('flake.lock') }}
           restore-prefixes-first-match: |
-            nix-${{ runner.os }}-${{ matrix.arch }}-
+            nix-${{ runner.os }}-${{ matrix.arch }}-${{ env.NIX_STORE_CACHE_SCHEMA_VERSION }}-
           gc-max-store-size-linux: 6G
           # The build job saves this key; two writers would race for it.
           save: false
