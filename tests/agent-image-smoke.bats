@@ -20,12 +20,12 @@ setup() {
   [ "$status" -eq 0 ]
 }
 
-@test "repo-check toolchain is on PATH as uid 1000 without network" {
+@test "repo-check toolchain and find are on PATH as uid 1000 without network" {
   run docker run --rm --network none --user 1000:1000 --entrypoint /bin/bash "$SANDBOX_IMAGE_UNDER_TEST" \
     -euo pipefail -c '
-      # Same list as requiredBinaries in nix/agent-image-toolchain.nix;
-      # enforced at build time by .#checks.<system>.agent-image-toolchain.
-      for binary in actionlint ansible-lint ansible-playbook jq nixfmt pre-commit pytest python3 ruff shellcheck yamllint yq; do
+      # Repo-check binaries match requiredBinaries in
+      # nix/agent-image-toolchain.nix. find is a core image utility.
+      for binary in actionlint ansible-lint ansible-playbook find jq nixfmt pre-commit pytest python3 ruff shellcheck yamllint yq; do
         command -v "$binary" >/dev/null
       done
       python3 -c "import pytest, yaml, jinja2"
