@@ -103,9 +103,9 @@ jobs:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
-          docker tag ghcr.io/dryvist/nix-agent-sandbox/agent:latest \
-            "ghcr.io/dryvist/nix-agent-sandbox/agent:latest-$ARCH"
-          docker push "ghcr.io/dryvist/nix-agent-sandbox/agent:latest-$ARCH"
+          docker tag ghcr.io/jpe-nix/nix-agent-sandbox/agent:latest \
+            "ghcr.io/jpe-nix/nix-agent-sandbox/agent:latest-$ARCH"
+          docker push "ghcr.io/jpe-nix/nix-agent-sandbox/agent:latest-$ARCH"
 
   suite:
     # The full flake suite runs beside the image build on a push to main, so
@@ -159,7 +159,7 @@ jobs:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
-          docker manifest create ghcr.io/dryvist/nix-agent-sandbox/agent:latest \
-            ghcr.io/dryvist/nix-agent-sandbox/agent:latest-amd64 \
-            ghcr.io/dryvist/nix-agent-sandbox/agent:latest-arm64
-          docker manifest push ghcr.io/dryvist/nix-agent-sandbox/agent:latest
+          docker manifest create ghcr.io/jpe-nix/nix-agent-sandbox/agent:latest \
+            ghcr.io/jpe-nix/nix-agent-sandbox/agent:latest-amd64 \
+            ghcr.io/jpe-nix/nix-agent-sandbox/agent:latest-arm64
+          docker manifest push ghcr.io/jpe-nix/nix-agent-sandbox/agent:latest
